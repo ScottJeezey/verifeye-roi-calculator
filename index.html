@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerifEye ROI Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Brand Colors */
+            --mint-green: #27EABF;
+            --emerald-green: #2DC0A2;
+            --dark-text: #263235;
+            
+            /* Greys */
+            --grey-darkest: #3A3A3A;
+            --grey-dark: #666666;
+            --grey-mid: #B0B0B0;
+            --grey-light: #E5E5E5;
+            --grey-lighter: #F5F5F5;
+            --grey-lightest: #FAFAFA;
+            
+            /* Functional colors */
+            --bg-primary: #FFFFFF;
+            --bg-secondary: var(--grey-lightest);
+            --border: var(--grey-light);
+            --text-primary: var(--dark-text);
+            --text-secondary: var(--grey-dark);
+            --text-tertiary: var(--grey-mid);
+            
+            /* Accent colors */
+            --blue-light: #93C5FD;
+            --blue-mid: #4085f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lexend Deca', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            --bg-primary: #263235;
+            --bg-secondary: #1a1f21;
+            --border: #3a4145;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --text-tertiary: #666666;
+            --grey-lightest: #2a2f32;
+            --grey-lighter: #333a3d;
+        }
+
+        body.dark-mode .theme-toggle svg {
+            fill: #FFFFFF;
+        }
+
+        body.dark-mode .insight-box {
+            background: #333a3d;
+            border-color: #3a4145;
+        }
+
+        body.dark-mode .insight-text {
+            color: #FFFFFF;
+        }
+
+        body.dark-mode .insight-text strong,
+        body.dark-mode .insight-text span {
+            color: #FFFFFF;
+        }
+
+        body.dark-mode .insight-icon {
+            fill: #FFFFFF;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header-text h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--mint-green);
+            background: rgba(39, 234, 191, 0.05);
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-primary);
+        }
+
+        .theme-icon {
+            display: block;
+        }
+
+        .theme-icon.hidden {
+            display: none;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Inputs Panel */
+        .inputs-panel {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            height: fit-content;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--emerald-green);
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .input-label span {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .input-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--emerald-green);
+        }
+
+        .input-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--grey-lighter);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        .input-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--mint-green);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(39, 234, 191, 0.3);
+            border: 2px solid white;
+        }
+
+        .input-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--mint-green);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(39, 234, 191, 0.3);
+        }
+
+        /* Blue slider for IDV cold */
+        .slider-blue::-webkit-slider-thumb {
+            background: var(--blue-mid);
+            box-shadow: 0 2px 4px rgba(64, 133, 243, 0.3);
+        }
+
+        .slider-blue::-moz-range-thumb {
+            background: var(--blue-mid);
+            box-shadow: 0 2px 4px rgba(64, 133, 243, 0.3);
+        }
+
+        /* Grey slider for LTV and costs */
+        .slider-grey::-webkit-slider-thumb {
+            background: #B0B0B0;
+            box-shadow: 0 2px 4px rgba(176, 176, 176, 0.3);
+        }
+
+        .slider-grey::-moz-range-thumb {
+            background: #B0B0B0;
+            box-shadow: 0 2px 4px rgba(176, 176, 176, 0.3);
+        }
+
+        .input-hint {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            margin-top: 6px;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        /* Results Panel */
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Funnel Comparison */
+        .funnel-section {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .funnel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .funnel-subtitle {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        .funnel-grid {
+            display: grid;
+            grid-template-columns: 140px repeat(4, 1fr);
+            gap: 12px;
+            align-items: center;
+        }
+
+        @media (max-width: 700px) {
+            .funnel-grid {
+                grid-template-columns: 100px repeat(2, 1fr);
+                gap: 8px;
+            }
+            .funnel-header:nth-child(n+4) {
+                display: none;
+            }
+            .funnel-box.hide-mobile {
+                display: none;
+            }
+        }
+
+        .funnel-header {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .funnel-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .funnel-label.blue {
+            background: rgba(64, 133, 243, 0.1);
+            color: var(--blue-mid);
+        }
+
+        .funnel-label.green {
+            background: rgba(45, 192, 162, 0.1);
+            color: var(--emerald-green);
+        }
+
+        .funnel-box {
+            background: var(--grey-lightest);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            padding: 16px 12px;
+            text-align: center;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .funnel-box.blue {
+            border-color: var(--blue-light);
+            background: rgba(64, 133, 243, 0.05);
+        }
+
+        .funnel-box.green {
+            border-color: var(--mint-green);
+            background: rgba(39, 234, 191, 0.05);
+        }
+
+        .funnel-box.skipped {
+            background: var(--grey-lighter);
+            border-style: dashed;
+            border-color: var(--grey-mid);
+        }
+
+        .funnel-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .funnel-rate {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .funnel-box.skipped .funnel-number {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-tertiary);
+        }
+
+        .revenue-box {
+            background: var(--bg-primary);
+        }
+
+        .revenue-number {
+            font-size: 1.3rem;
+        }
+
+        /* Metrics Row */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .metric-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .metric-card.highlight {
+            background: rgba(45, 192, 162, 0.08);
+            border-color: var(--emerald-green);
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .metric-value.blue {
+            color: var(--blue-mid);
+        }
+
+        .metric-value.positive {
+            color: var(--emerald-green);
+        }
+
+        .metric-detail {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Cost Breakdown Table */
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .cost-table th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            letter-spacing: 0.5px;
+        }
+
+        .cost-table th:not(:first-child) {
+            text-align: right;
+        }
+
+        .cost-table td {
+            font-size: 0.9rem;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .cost-table td:not(:first-child) {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .cost-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cost-table .row-label {
+            color: var(--text-secondary);
+        }
+
+        .cost-table .idv-col { color: var(--blue-mid); }
+        .cost-table .ve-col { color: var(--emerald-green); }
+        .cost-table .savings-col { color: var(--emerald-green); font-weight: 600; }
+
+        .cost-table .total-row {
+            background: var(--grey-lightest);
+        }
+
+        .cost-table .total-row td {
+            font-weight: 600;
+            padding: 14px 12px;
+        }
+
+        /* Insight Box */
+        .insight-box {
+            background: var(--grey-lighter);
+            border: 1px solid var(--dark-text);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .insight-icon {
+            width: 24px;
+            height: 24px;
+            fill: var(--dark-text);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .insight-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--dark-text);
+        }
+
+        .insight-text strong {
+            color: var(--dark-text);
+            font-weight: 600;
+        }
+
+        .insight-text span {
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .footer-note {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .footer-cta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: nowrap;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .footer-cta {
+                width: 100%;
+            }
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--dark-text);
+            color: #FFFFFF;
+            border: 2px solid var(--dark-text);
+        }
+
+        .btn-primary:hover {
+            background: var(--mint-green);
+            border-color: var(--mint-green);
+            color: var(--dark-text);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(39, 234, 191, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--mint-green);
+            color: var(--emerald-green);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-text">
+                <h1>VerifEye ROI Calculator</h1>
+                <p>Model the full impact of VerifEye on conversion and verification costs</p>
+            </div>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                <svg class="theme-icon" id="lightIcon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M565-395q35-35 35-85t-35-85q-35-35-85-35t-85 35q-35 35-35 85t35 85q35 35 85 35t85-35Zm-226.5 56.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM80-440q-17 0-28.5-11.5T40-480q0-17 11.5-28.5T80-520h80q17 0 28.5 11.5T200-480q0 17-11.5 28.5T160-440H80Zm720 0q-17 0-28.5-11.5T760-480q0-17 11.5-28.5T800-520h80q17 0 28.5 11.5T920-480q0 17-11.5 28.5T880-440h-80ZM451.5-771.5Q440-783 440-800v-80q0-17 11.5-28.5T480-920q17 0 28.5 11.5T520-880v80q0 17-11.5 28.5T480-760q-17 0-28.5-11.5Zm0 720Q440-63 440-80v-80q0-17 11.5-28.5T480-200q17 0 28.5 11.5T520-160v80q0 17-11.5 28.5T480-40q-17 0-28.5-11.5ZM226-678l-43-42q-12-11-11.5-28t11.5-29q12-12 29-12t28 12l42 43q11 12 11 28t-11 28q-11 12-27.5 11.5T226-678Zm494 495-42-43q-11-12-11-28.5t11-27.5q11-12 27.5-11.5T734-282l43 42q12 11 11.5 28T777-183q-12 12-29 12t-28-12Zm-42-495q-12-11-11.5-27.5T678-734l42-43q11-12 28-11.5t29 11.5q12 12 12 29t-12 28l-43 42q-12 11-28 11t-28-11ZM183-183q-12-12-12-29t12-28l43-42q12-11 28.5-11t27.5 11q12 11 11.5 27.5T282-226l-42 43q-11 12-28 11.5T183-183Zm297-297Z"/></svg>
+                <svg class="theme-icon hidden" id="darkIcon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-120q-151 0-255.5-104.5T120-480q0-138 90-239.5T440-838q13-2 23 3.5t16 14.5q6 9 6.5 21t-7.5 23q-17 26-25.5 55t-8.5 61q0 90 63 153t153 63q31 0 61.5-9t54.5-25q11-7 22.5-6.5T819-479q10 5 15.5 15t3.5 24q-14 138-117.5 229T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"/></svg>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-layout">
+            <!-- Inputs Panel -->
+            <div class="inputs-panel">
+                <div class="panel-title">Adjust parameters</div>
+
+                <div class="section-label">Conversion rates</div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>IDV cold conversion</span>
+                        <span class="input-value" id="idvColdValue">65%</span>
+                    </div>
+                    <input type="range" class="input-slider slider-blue" id="idvCold" min="30" max="85" step="1" value="65">
+                    <div class="input-hint">IDV pass rate without VerifEye first</div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>IDV warm conversion</span>
+                        <span class="input-value" id="idvWarmValue">90%</span>
+                    </div>
+                    <input type="range" class="input-slider" id="idvWarm" min="50" max="98" step="1" value="90">
+                    <div class="input-hint">IDV pass rate after VerifEye + engagement</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="section-label">Revenue</div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>Lifetime value (LTV)</span>
+                        <span class="input-value" id="ltvValue">$100</span>
+                    </div>
+                    <input type="range" class="input-slider slider-grey" id="ltv" min="10" max="500" step="10" value="100">
+                    <div class="input-hint">Revenue per verified user</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="section-label">Verification costs</div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>IDV onboarding cost</span>
+                        <span class="input-value" id="idvCostValue">$1.00</span>
+                    </div>
+                    <input type="range" class="input-slider slider-grey" id="idvCost" min="0.50" max="3.00" step="0.10" value="1.00">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>Reverifications / user / month</span>
+                        <span class="input-value" id="reverifFreqValue">10</span>
+                    </div>
+                    <input type="range" class="input-slider slider-grey" id="reverifFreq" min="0" max="60" step="1" value="10">
+                    <div class="input-hint">0 = no reverification today</div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>Reverification IDV cost</span>
+                        <span class="input-value" id="reverifCostValue">$0.50</span>
+                    </div>
+                    <input type="range" class="input-slider slider-grey" id="reverifCost" min="0" max="1.50" step="0.05" value="0.50">
+                    <div class="input-hint">$0 if not doing IDV reverification today</div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="results-panel">
+                <!-- Funnel Comparison -->
+                <div class="funnel-section">
+                    <h3 class="funnel-title">Onboarding Funnel <span class="funnel-subtitle">(1,000 new users)</span></h3>
+                    <div class="funnel-grid">
+                        <div class="funnel-header"></div>
+                        <div class="funnel-header">VerifEye check</div>
+                        <div class="funnel-header">IDV onboarding</div>
+                        <div class="funnel-header">Verified users</div>
+                        <div class="funnel-header">Revenue</div>
+
+                        <div class="funnel-label blue">IDV first</div>
+                        <div class="funnel-box skipped">
+                            <div class="funnel-number">Skipped</div>
+                        </div>
+                        <div class="funnel-box blue">
+                            <div class="funnel-number" id="idvFirstIDV">650</div>
+                            <div class="funnel-rate" id="idvFirstIDVRate">65%</div>
+                        </div>
+                        <div class="funnel-box blue hide-mobile">
+                            <div class="funnel-number" id="idvFirstFinal">650</div>
+                        </div>
+                        <div class="funnel-box blue revenue-box hide-mobile">
+                            <div class="funnel-number revenue-number" id="idvFirstRevenue">$65,000</div>
+                            <div class="funnel-rate"><span id="idvFirstUsers">650</span> users</div>
+                        </div>
+
+                        <div class="funnel-label green">VerifEye first</div>
+                        <div class="funnel-box green">
+                            <div class="funnel-number">900</div>
+                            <div class="funnel-rate">90%</div>
+                        </div>
+                        <div class="funnel-box green">
+                            <div class="funnel-number" id="verifeyeIDV">810</div>
+                            <div class="funnel-rate" id="verifeyeIDVRate">90%</div>
+                        </div>
+                        <div class="funnel-box green hide-mobile">
+                            <div class="funnel-number" id="verifeyeFinal">810</div>
+                        </div>
+                        <div class="funnel-box green revenue-box hide-mobile">
+                            <div class="funnel-number revenue-number" id="verifeyeRevenue">$81,000</div>
+                            <div class="funnel-rate"><span id="verifeyeUsers">810</span> users</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="funnel-section">
+                    <h3 class="funnel-title">Result</h3>
+                    <div class="metrics-row">
+                        <div class="metric-card highlight">
+                            <div class="metric-label">Additional verified users</div>
+                            <div class="metric-value" id="additionalUsers">+160</div>
+                            <div class="metric-detail" id="conversionLift">+25% more conversions</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Revenue uplift</div>
+                            <div class="metric-value positive" id="revenueUplift">+$16,000</div>
+                            <div class="metric-detail">Per 1,000 new users</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Monthly cost savings</div>
+                            <div class="metric-value positive" id="costSavings">+$3,170</div>
+                            <div class="metric-detail">Verification costs</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">ROI</div>
+                            <div class="metric-value positive" id="roi">4,700%</div>
+                            <div class="metric-detail">Total benefit / VerifEye cost</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cost Breakdown -->
+                <div class="funnel-section">
+                    <h3 class="funnel-title">Monthly cost breakdown</h3>
+                    <table class="cost-table">
+                        <thead>
+                            <tr>
+                                <th>Cost category</th>
+                                <th>IDV only</th>
+                                <th>VerifEye first</th>
+                                <th>Savings</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="row-label">Onboarding checks</td>
+                                <td class="idv-col" id="costOnboardIDV">$1,000</td>
+                                <td class="ve-col" id="costOnboardVE">$920</td>
+                                <td class="savings-col" id="savingsOnboard">$80</td>
+                            </tr>
+                            <tr>
+                                <td class="row-label">Reverification checks</td>
+                                <td class="idv-col" id="costReverifIDV">$3,250</td>
+                                <td class="ve-col" id="costReverifVE">$162</td>
+                                <td class="savings-col" id="savingsReverif">$3,088</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td>Total monthly cost</td>
+                                <td class="idv-col" id="costTotalIDV">$4,250</td>
+                                <td class="ve-col" id="costTotalVE">$1,082</td>
+                                <td class="savings-col" id="savingsTotal">$3,168</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Insight -->
+                <div class="insight-box">
+                    <svg class="insight-icon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M522.5-217.5Q540-235 540-260H420q0 25 17.5 42.5T480-200q25 0 42.5-17.5ZM390-300h180q13 0 21.5-8.5T600-330q0-13-8.5-21.5T570-360H390q-13 0-21.5 8.5T360-330q0 13 8.5 21.5T390-300Zm-29-100h238q37-27 59-68.5t22-91.5q0-83-58.5-141.5T480-760q-83 0-141.5 58.5T280-560q0 50 22 91.5t59 68.5Zm22-60q-20-20-31.5-45.5T340-560q0-58 41-99t99-41q58 0 99 41t41 99q0 29-11.5 54.5T577-460H383Zm97 380q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>
+                    <div class="insight-text">
+                        <strong>Why it works:</strong> 
+                        VerifEye delivers value two ways: (1) Higher conversion from warmed-up users completing IDV — cold IDV at <span id="insightCold">65%</span> becomes <span id="insightWarm">90%</span> when users are engaged first. 
+                        (2) Massive cost savings on reverification at $0.02 vs <span id="insightReverifCost">$0.50</span>/check. At <span id="insightFreq">10</span> reverifications/user/month, the economics compound quickly.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-note">
+                VerifEye complements IDV for compliance-required identity verification. 
+                This calculator models conversion improvement and cost reduction from using VerifEye for initial checks and ongoing reverification.
+            </div>
+            <div class="footer-cta">
+                <a href="https://realeyes.ai/try-demo/" class="btn btn-primary" target="_blank">Try demo</a>
+                <a href="https://realeyes.ai/contact-us/" class="btn btn-secondary" target="_blank">Contact us</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Constants
+        const TRAFFIC = 1000;
+        const VERIFEYE_PASS_RATE = 0.90;
+        const VERIFEYE_COST = 0.02;
+
+        // DOM Elements
+        const el = {
+            ltv: document.getElementById('ltv'),
+            idvCold: document.getElementById('idvCold'),
+            idvWarm: document.getElementById('idvWarm'),
+            idvCost: document.getElementById('idvCost'),
+            reverifFreq: document.getElementById('reverifFreq'),
+            reverifCost: document.getElementById('reverifCost'),
+            
+            ltvValue: document.getElementById('ltvValue'),
+            idvColdValue: document.getElementById('idvColdValue'),
+            idvWarmValue: document.getElementById('idvWarmValue'),
+            idvCostValue: document.getElementById('idvCostValue'),
+            reverifFreqValue: document.getElementById('reverifFreqValue'),
+            reverifCostValue: document.getElementById('reverifCostValue'),
+            
+            idvFirstIDV: document.getElementById('idvFirstIDV'),
+            idvFirstIDVRate: document.getElementById('idvFirstIDVRate'),
+            idvFirstFinal: document.getElementById('idvFirstFinal'),
+            idvFirstRevenue: document.getElementById('idvFirstRevenue'),
+            idvFirstUsers: document.getElementById('idvFirstUsers'),
+            
+            verifeyeIDV: document.getElementById('verifeyeIDV'),
+            verifeyeIDVRate: document.getElementById('verifeyeIDVRate'),
+            verifeyeFinal: document.getElementById('verifeyeFinal'),
+            verifeyeRevenue: document.getElementById('verifeyeRevenue'),
+            verifeyeUsers: document.getElementById('verifeyeUsers'),
+            
+            additionalUsers: document.getElementById('additionalUsers'),
+            conversionLift: document.getElementById('conversionLift'),
+            revenueUplift: document.getElementById('revenueUplift'),
+            costSavings: document.getElementById('costSavings'),
+            roi: document.getElementById('roi'),
+            
+            costOnboardIDV: document.getElementById('costOnboardIDV'),
+            costOnboardVE: document.getElementById('costOnboardVE'),
+            savingsOnboard: document.getElementById('savingsOnboard'),
+            costReverifIDV: document.getElementById('costReverifIDV'),
+            costReverifVE: document.getElementById('costReverifVE'),
+            savingsReverif: document.getElementById('savingsReverif'),
+            costTotalIDV: document.getElementById('costTotalIDV'),
+            costTotalVE: document.getElementById('costTotalVE'),
+            savingsTotal: document.getElementById('savingsTotal'),
+            
+            insightCold: document.getElementById('insightCold'),
+            insightWarm: document.getElementById('insightWarm'),
+            insightReverifCost: document.getElementById('insightReverifCost'),
+            insightFreq: document.getElementById('insightFreq')
+        };
+
+        // Formatters
+        const fmt = (n) => Math.round(n).toLocaleString();
+        const fmtCurrency = (n) => '$' + fmt(n);
+        const fmtPct = (n) => Math.round(n * 100) + '%';
+
+        function calculate() {
+            // Inputs
+            const ltv = parseFloat(el.ltv.value);
+            const idvColdRate = parseFloat(el.idvCold.value) / 100;
+            const idvWarmRate = parseFloat(el.idvWarm.value) / 100;
+            const idvCostPerCheck = parseFloat(el.idvCost.value);
+            const reverifFreq = parseInt(el.reverifFreq.value);
+            const reverifCostPerCheck = parseFloat(el.reverifCost.value);
+
+            // Update displayed input values
+            el.ltvValue.textContent = '$' + ltv;
+            el.idvColdValue.textContent = fmtPct(idvColdRate);
+            el.idvWarmValue.textContent = fmtPct(idvWarmRate);
+            el.idvCostValue.textContent = '$' + idvCostPerCheck.toFixed(2);
+            el.reverifFreqValue.textContent = reverifFreq;
+            el.reverifCostValue.textContent = '$' + reverifCostPerCheck.toFixed(2);
+
+            // === FUNNEL CALCULATIONS ===
+            
+            // IDV First path
+            const idvFirst_afterIDV = TRAFFIC * idvColdRate;
+            const idvFirst_final = idvFirst_afterIDV;
+
+            // VerifEye First path
+            const ve_afterCheck = TRAFFIC * VERIFEYE_PASS_RATE;
+            const ve_afterIDV = ve_afterCheck * idvWarmRate;
+            const ve_final = ve_afterIDV;
+
+            // === REVENUE ===
+            const revenueIDVFirst = idvFirst_final * ltv;
+            const revenueVEFirst = ve_final * ltv;
+            const revenueUplift = revenueVEFirst - revenueIDVFirst;
+            const additionalUsers = ve_final - idvFirst_final;
+            const conversionLiftPct = idvFirst_final > 0 ? ((ve_final - idvFirst_final) / idvFirst_final) * 100 : 0;
+
+            // === COSTS ===
+            
+            // Onboarding costs
+            const costOnboard_IDV = TRAFFIC * idvCostPerCheck;
+            const costOnboard_VE = (TRAFFIC * VERIFEYE_COST) + (ve_afterCheck * idvCostPerCheck);
+            const savingsOnboard = costOnboard_IDV - costOnboard_VE;
+
+            // Reverification costs
+            const reverifChecks_IDV = idvFirst_final * reverifFreq;
+            const reverifChecks_VE = ve_final * reverifFreq;
+            
+            const costReverif_IDV = reverifChecks_IDV * reverifCostPerCheck;
+            const costReverif_VE = reverifChecks_VE * VERIFEYE_COST;
+            const savingsReverif = costReverif_IDV - costReverif_VE;
+
+            // Totals
+            const costTotal_IDV = costOnboard_IDV + costReverif_IDV;
+            const costTotal_VE = costOnboard_VE + costReverif_VE;
+            const savingsTotal = costTotal_IDV - costTotal_VE;
+
+            // Total benefit & ROI
+            const totalBenefit = revenueUplift + savingsTotal;
+            const veCost = (TRAFFIC * VERIFEYE_COST) + (reverifChecks_VE * VERIFEYE_COST);
+            const roiPct = veCost > 0 ? (totalBenefit / veCost) * 100 : 0;
+
+            // === UPDATE UI ===
+
+            // Funnel
+            el.idvFirstIDV.textContent = fmt(idvFirst_afterIDV);
+            el.idvFirstIDVRate.textContent = fmtPct(idvColdRate);
+            el.idvFirstFinal.textContent = fmt(idvFirst_final);
+            el.idvFirstRevenue.textContent = fmtCurrency(revenueIDVFirst);
+            el.idvFirstUsers.textContent = fmt(idvFirst_final);
+
+            el.verifeyeIDV.textContent = fmt(ve_afterIDV);
+            el.verifeyeIDVRate.textContent = fmtPct(idvWarmRate);
+            el.verifeyeFinal.textContent = fmt(ve_final);
+            el.verifeyeRevenue.textContent = fmtCurrency(revenueVEFirst);
+            el.verifeyeUsers.textContent = fmt(ve_final);
+
+            // Result metrics
+            el.additionalUsers.textContent = '+' + fmt(additionalUsers);
+            el.conversionLift.textContent = '+' + Math.round(conversionLiftPct) + '% more conversions';
+            el.revenueUplift.textContent = '+' + fmtCurrency(revenueUplift);
+            el.costSavings.textContent = '+' + fmtCurrency(savingsTotal);
+            el.roi.textContent = fmt(roiPct) + '%';
+
+            // Cost table
+            el.costOnboardIDV.textContent = fmtCurrency(costOnboard_IDV);
+            el.costOnboardVE.textContent = fmtCurrency(costOnboard_VE);
+            el.savingsOnboard.textContent = fmtCurrency(savingsOnboard);
+            
+            el.costReverifIDV.textContent = fmtCurrency(costReverif_IDV);
+            el.costReverifVE.textContent = fmtCurrency(costReverif_VE);
+            el.savingsReverif.textContent = fmtCurrency(savingsReverif);
+            
+            el.costTotalIDV.textContent = fmtCurrency(costTotal_IDV);
+            el.costTotalVE.textContent = fmtCurrency(costTotal_VE);
+            el.savingsTotal.textContent = fmtCurrency(savingsTotal);
+
+            // Insight
+            el.insightCold.textContent = fmtPct(idvColdRate);
+            el.insightWarm.textContent = fmtPct(idvWarmRate);
+            el.insightReverifCost.textContent = '$' + reverifCostPerCheck.toFixed(2);
+            el.insightFreq.textContent = reverifFreq;
+        }
+
+        // Event listeners
+        ['ltv', 'idvCold', 'idvWarm', 'idvCost', 'reverifFreq', 'reverifCost'].forEach(id => {
+            el[id].addEventListener('input', calculate);
+        });
+
+        // Dark mode toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const lightIcon = document.getElementById('lightIcon');
+        const darkIcon = document.getElementById('darkIcon');
+        
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            lightIcon.classList.add('hidden');
+            darkIcon.classList.remove('hidden');
+        }
+        
+        themeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                lightIcon.classList.add('hidden');
+                darkIcon.classList.remove('hidden');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                lightIcon.classList.remove('hidden');
+                darkIcon.classList.add('hidden');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
